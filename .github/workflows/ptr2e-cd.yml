@@ -1,6 +1,7 @@
 name: PTR2e CD
 
 on:
+  workflow_dispatch:
   workflow_run:
     workflows: ["PTR2e CI"]
     types:
@@ -13,13 +14,13 @@ permissions:
 
 jobs:
   release:
-    if: github.event.workflow_run.conclusion == 'success'
+    if: github.event.workflow_run.conclusion == 'success' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/Stable')
     runs-on: ubuntu-latest
 
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.workflow_run.head_sha }}
+          ref: ${{ github.event.workflow_run.head_sha || github.ref }}
 
       - name: Use Node.js 24.x
         uses: actions/setup-node@v4
