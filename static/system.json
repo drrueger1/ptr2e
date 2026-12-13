@@ -181,6 +181,6 @@
   },
   "background": "systems/ptr2e/img/splash.webp",
   "url": "https://github.com/pokemon-tabletop-reunited/ptr2e",
-  "manifest": "https://github.com/FoxTheGM/Foxfork/releases/latest/download/system.json",
-  "download": "https://github.com/FoxTheGM/Foxfork/releases/latest/download/ptr2e.zip"
+  "manifest": "https://github.com/drrueger1/ptr2e/releases/latest/download/system.json",
+  "download": "https://github.com/drrueger1/ptr2e/releases/latest/download/ptr2e.zip"
 }
