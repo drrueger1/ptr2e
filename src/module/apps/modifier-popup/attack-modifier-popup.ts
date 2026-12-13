@@ -5,6 +5,7 @@ import { ActorPTR2e } from "@actor";
 import { CheckContext } from "@system/data.ts";
 import { htmlQueryAll, htmlQuery, tupleHasValue } from "@utils";
 import { AttackPTR2e } from "@data";
+import { SummonPTR2e } from "@item";
 
 export class AttackModifierPopup extends ModifierPopup {
   static override DEFAULT_OPTIONS = {
@@ -55,6 +56,10 @@ export class AttackModifierPopup extends ModifierPopup {
   }
 
   override async _prepareContext() {
+    const summonItem = this.context.attack?.summon
+      ? await fu.fromUuid<SummonPTR2e>(this.context.attack.summon)
+      : null;
+
     const modifiers = (() => {
       const selectOption = (type: ModifierPTR2e["type"], method: ModifierPTR2e["method"]) => {
         switch (type) {
@@ -271,6 +276,12 @@ export class AttackModifierPopup extends ModifierPopup {
       avatarScroll: this.targets.length > 9,
       consumePP,
       ppCost: this.ppCost,
+      summonSettings: summonItem
+        ? {
+          baseAV: this.context.summonConfig?.baseAV ?? summonItem.system.baseAV,
+          duration: this.context.summonConfig?.duration ?? summonItem.system.duration,
+        }
+        : null,
       variants,
       isNoRollStatus
     };
@@ -456,6 +467,19 @@ export class AttackModifierPopup extends ModifierPopup {
 
     const variantSelector = htmlQuery<HTMLSelectElement>(htmlElement, "select[name='variant']");
     variantSelector?.addEventListener("change", this.selectAlternative.bind(this, variantSelector));
+
+    const updateSummonConfig = () => {
+      const baseAV = Number(htmlQuery<HTMLInputElement>(htmlElement, "input[name='summonBaseAV']")?.value);
+      const duration = Number(htmlQuery<HTMLInputElement>(htmlElement, "input[name='summonDuration']")?.value);
+      if (Number.isInteger(baseAV) && baseAV >= 0 && Number.isInteger(duration) && duration >= 1) {
+        this.context.summonConfig = { baseAV, duration };
+      }
+    };
+    for (const input of htmlElement.querySelectorAll<HTMLInputElement>(
+      "input[name='summonBaseAV'], input[name='summonDuration']"
+    )) {
+      input.addEventListener("input", updateSummonConfig);
+    }
   }
 
   static async #onSubmit(
@@ -504,6 +528,29 @@ export class AttackModifierPopup extends ModifierPopup {
 
     const consumePP = result["consume-pp"] == true;
     this.context.consumePP = consumePP;
+
+    if (this.context.attack?.summon) {
+      const baseAVValue = result.summonBaseAV;
+      const durationValue = result.summonDuration;
+      const baseAV = Number(baseAVValue);
+      const duration = Number(durationValue);
+      if (
+        baseAVValue === undefined ||
+        baseAVValue === null ||
+        String(baseAVValue).trim() === "" ||
+        durationValue === undefined ||
+        durationValue === null ||
+        String(durationValue).trim() === "" ||
+        !Number.isInteger(baseAV) ||
+        baseAV < 0 ||
+        !Number.isInteger(duration) ||
+        duration < 1
+      ) {
+        ui.notifications.warn(game.i18n.localize("PTR2E.Summon.CreateDialog.invalidValues"));
+        return;
+      }
+      this.context.summonConfig = { baseAV, duration };
+    }
 
     this.resolve({ rollMode });
     this.promise = null;

@@ -114,6 +114,7 @@
     "Summon": {
       "CreateDialog": {
         "title": "Create {name}",
+        "settings": "Summon Settings",
         "av": "Action Value",
         "duration": "Duration",
         "create": "Create Summon",

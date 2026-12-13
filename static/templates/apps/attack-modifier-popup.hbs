@@ -77,6 +77,19 @@
     </article>
   {{/unless}}
   <footer clas="mt-3"> 
+    {{#if summonSettings}}
+      <fieldset class="summon-settings">
+        <legend>{{localize "PTR2E.Summon.CreateDialog.settings"}}</legend>
+        <div class="form-group">
+          <label>{{localize "PTR2E.Summon.CreateDialog.av"}}</label>
+          <input type="number" name="summonBaseAV" min="0" step="1" value="{{summonSettings.baseAV}}" required/>
+        </div>
+        <div class="form-group">
+          <label>{{localize "PTR2E.Summon.CreateDialog.duration"}}</label>
+          <input type="number" name="summonDuration" min="1" step="1" value="{{summonSettings.duration}}" required/>
+        </div>
+      </fieldset>
+    {{/if}}
     {{#if ppCost}}
       <div class="form-group">
         <input type="checkbox" {{#if consumePP}}checked{{/if}} name="consume-pp">

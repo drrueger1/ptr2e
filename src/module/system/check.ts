@@ -484,6 +484,7 @@ class CheckPTR2e {
         item: targetContext.self.item,
         options: targetContext.options,
         target: targetContext.target,
+        summonConfig: context.summonConfig,
         notes: targetContext.notes,
         domains: context.domains,
         damaging: context.damaging,
