@@ -17,7 +17,7 @@
         <button type="button" class="collapse-rolls expanded">Hide Info</button>
     </div>
     <article class="collapsed justify-content-center" style="border-bottom: 1px solid var(--color-underline-header);">
-        {{> effect-traits traits=attack.traits attack=attack}}
+        {{> effect-traits traits=attack.traits attack=attack summonConfig=summonConfig}}
     </article>
     {{#each results as |data uuid|}}
       {{#unless data.rolls.none}}

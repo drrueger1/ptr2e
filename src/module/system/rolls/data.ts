@@ -101,6 +101,8 @@ interface CheckRollContext extends BaseRollContext {
     ppCost?: number;
     /** Should PP be consumed */
     consumePP?: boolean;
+    /** AV and duration selected for a summon created by this attack */
+    summonConfig?: { baseAV: number; duration: number };
     /** Modifier information to be stored on chat message object */
     modifiers?: ModifierPTR2e[];
     /** Self Effect Rolls */

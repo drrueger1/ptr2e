@@ -129,6 +129,7 @@ abstract class AttackMessageSystem extends foundry.abstract.TypeDataModel {
         spent: new fields.BooleanField({ required: true, initial: false }),
         cost: new fields.NumberField({ required: true, initial: 0 }),
       }),
+      summonConfig: new fields.JSONField({ required: true, nullable: true, initial: null }),
       selfEffects: new fields.SchemaField({
         applied: new fields.BooleanField({ required: true, initial: false }),
         rolls: new fields.ArrayField(new fields.SchemaField({
@@ -404,6 +405,7 @@ abstract class AttackMessageSystem extends foundry.abstract.TypeDataModel {
       this.context ??
       (this.context = {
         pp: this.pp,
+        summonConfig: this.summonConfig,
         origin: this.origin,
         attack: this.attack,
         hasDamage: summonAttack?.damageType === "flat" ? true : this.results.some((result) => !!result.damage),
@@ -1100,6 +1102,7 @@ interface AttackMessageRenderContext {
   hasEffect: boolean;
   results: Map<ActorUUID, AttackMessageRenderContextData>;
   pp: ModelPropsFromSchema<PPSchema>;
+  summonConfig: { baseAV: number; duration: number } | null;
   selfEffectRolls: string[];
   defaultExpanded?: boolean;
   metagameInfo?: Record<string, unknown>;
@@ -1167,6 +1170,7 @@ interface AttackMessageSchema extends foundry.data.fields.DataSchema {
     false,
     false
   >;
+  summonConfig: foundry.data.fields.JSONField<{ baseAV: number; duration: number } | null, true, true, true>;
   selfEffects: foundry.data.fields.SchemaField<
     SelfEffectsSchema,
     foundry.data.fields.SourcePropFromDataField<foundry.data.fields.SchemaField<SelfEffectsSchema>>,

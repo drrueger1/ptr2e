@@ -8,7 +8,7 @@ import AttackMessageSystem from "./models/attack.ts";
 import * as R from "remeda";
 import { AttackPTR2e, Trait } from "@data";
 import Tagify, { BaseTagData } from "@yaireo/tagify";
-import { promptSummonCreation } from "@item/summon-dialog.ts";
+import { createSummonWithValues, promptSummonCreation } from "@item/summon-dialog.ts";
 
 class ChatMessagePTR2e<TSchema extends TypeDataModel = TypeDataModel> extends ChatMessage<TSchema> {
   /** Get the actor associated with this chat message */
@@ -220,12 +220,16 @@ class ChatMessagePTR2e<TSchema extends TypeDataModel = TypeDataModel> extends Ch
       event.preventDefault();
       event.stopPropagation();
 
-      const { attackUuid } = event.currentTarget.dataset;
+      const { attackUuid, baseAv, duration } = event.currentTarget.dataset;
       const action = await fu.fromUuid(attackUuid) as unknown as AttackPTR2e;
       if (!action) return void ui.notifications.error("Action not found.");
       if (!(["attack", "generic"].includes(action?.type) && action.summon)) return void ui.notifications.error("Action not found on item.");
 
-      await promptSummonCreation(action);
+      if (baseAv !== undefined && duration !== undefined) {
+        await createSummonWithValues(action, { baseAV: Number(baseAv), duration: Number(duration) });
+      } else {
+        await promptSummonCreation(action);
+      }
     });
 
     html.find(".collapse-rolls").each((_i, el) => {
@@ -484,6 +488,7 @@ class ChatMessagePTR2e<TSchema extends TypeDataModel = TypeDataModel> extends Ch
         spent: boolean;
         cost: number;
       };
+      summonConfig: { baseAV: number; duration: number } | null;
       attack?: Record<string, unknown>;
       attackSlug: string;
       origin: Record<string, unknown>;
@@ -498,6 +503,7 @@ class ChatMessagePTR2e<TSchema extends TypeDataModel = TypeDataModel> extends Ch
         spent: !!context.consumePP,
         cost: context.ppCost ?? 0,
       },
+      summonConfig: context.summonConfig ?? null,
       attack: context.attack?.toJSON() as Record<string, unknown> ?? undefined,
       attackSlug: context.action,
       origin: (() => {
