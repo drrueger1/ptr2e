@@ -6,9 +6,9 @@ import TypeDataModel from "types/foundry/common/abstract/type-data.js";
 import { AttackRollResult, CheckRoll, PokeballRollResults } from "../system/rolls/check-roll.ts";
 import AttackMessageSystem from "./models/attack.ts";
 import * as R from "remeda";
-import { SummonPTR2e } from "@item";
 import { AttackPTR2e, Trait } from "@data";
 import Tagify, { BaseTagData } from "@yaireo/tagify";
+import { promptSummonCreation } from "@item/summon-dialog.ts";
 
 class ChatMessagePTR2e<TSchema extends TypeDataModel = TypeDataModel> extends ChatMessage<TSchema> {
   /** Get the actor associated with this chat message */
@@ -220,21 +220,12 @@ class ChatMessagePTR2e<TSchema extends TypeDataModel = TypeDataModel> extends Ch
       event.preventDefault();
       event.stopPropagation();
 
-      if (!game.combat) return void ui.notifications.error("You must be in combat to summon a creature.");
-
       const { attackUuid } = event.currentTarget.dataset;
       const action = await fu.fromUuid(attackUuid) as unknown as AttackPTR2e;
       if (!action) return void ui.notifications.error("Action not found.");
       if (!(["attack", "generic"].includes(action?.type) && action.summon)) return void ui.notifications.error("Action not found on item.");
 
-      const summonItem = await fu.fromUuid<SummonPTR2e>((action as AttackPTR2e).summon);
-      if (!summonItem) return void ui.notifications.error("Summon not found on action.");
-
-      await game.ptr.sockets.system.executeAsGM(game.ptr.sockets.systemEvents.createSummonCombatant, {
-        name: summonItem.name,
-        owner: action.actor?.uuid ?? null,
-        item: { ...summonItem.clone({ "system.owner": action.actor?.uuid ?? null }).toObject(), uuid: summonItem.uuid }
-      });
+      await promptSummonCreation(action);
     });
 
     html.find(".collapse-rolls").each((_i, el) => {
