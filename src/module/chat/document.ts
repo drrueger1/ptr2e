@@ -488,7 +488,8 @@ class ChatMessagePTR2e<TSchema extends TypeDataModel = TypeDataModel> extends Ch
         spent: boolean;
         cost: number;
       };
-      summonConfig: { baseAV: number; duration: number } | null;
+      summonBaseAV: number | null;
+      summonDuration: number | null;
       attack?: Record<string, unknown>;
       attackSlug: string;
       origin: Record<string, unknown>;
@@ -503,7 +504,8 @@ class ChatMessagePTR2e<TSchema extends TypeDataModel = TypeDataModel> extends Ch
         spent: !!context.consumePP,
         cost: context.ppCost ?? 0,
       },
-      summonConfig: context.summonConfig ?? null,
+      summonBaseAV: context.summonConfig?.baseAV ?? null,
+      summonDuration: context.summonConfig?.duration ?? null,
       attack: context.attack?.toJSON() as Record<string, unknown> ?? undefined,
       attackSlug: context.action,
       origin: (() => {

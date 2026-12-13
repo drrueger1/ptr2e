@@ -129,7 +129,8 @@ abstract class AttackMessageSystem extends foundry.abstract.TypeDataModel {
         spent: new fields.BooleanField({ required: true, initial: false }),
         cost: new fields.NumberField({ required: true, initial: 0 }),
       }),
-      summonConfig: new fields.JSONField({ required: true, nullable: true, initial: null }),
+      summonBaseAV: new fields.NumberField({ required: true, nullable: true, initial: null, min: 0 }),
+      summonDuration: new fields.NumberField({ required: true, nullable: true, initial: null, min: 1 }),
       selfEffects: new fields.SchemaField({
         applied: new fields.BooleanField({ required: true, initial: false }),
         rolls: new fields.ArrayField(new fields.SchemaField({
@@ -405,7 +406,9 @@ abstract class AttackMessageSystem extends foundry.abstract.TypeDataModel {
       this.context ??
       (this.context = {
         pp: this.pp,
-        summonConfig: this.summonConfig,
+        summonConfig: this.summonBaseAV !== null && this.summonDuration !== null
+          ? { baseAV: this.summonBaseAV, duration: this.summonDuration }
+          : null,
         origin: this.origin,
         attack: this.attack,
         hasDamage: summonAttack?.damageType === "flat" ? true : this.results.some((result) => !!result.damage),
@@ -1170,7 +1173,8 @@ interface AttackMessageSchema extends foundry.data.fields.DataSchema {
     false,
     false
   >;
-  summonConfig: foundry.data.fields.JSONField<{ baseAV: number; duration: number } | null, true, true, true>;
+  summonBaseAV: foundry.data.fields.NumberField<number, number, true, true, true>;
+  summonDuration: foundry.data.fields.NumberField<number, number, true, true, true>;
   selfEffects: foundry.data.fields.SchemaField<
     SelfEffectsSchema,
     foundry.data.fields.SourcePropFromDataField<foundry.data.fields.SchemaField<SelfEffectsSchema>>,
