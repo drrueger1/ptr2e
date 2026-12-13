@@ -2,9 +2,10 @@ import { ActorPTR2e } from "@actor";
 import { AttackMessageSystem, ChatMessagePTR2e, DamageAppliedMessageSystem } from "@chat";
 import { ActionPTR2e, AttackPTR2e, Trait } from "@data";
 import { ActiveEffectPTR2e } from "@effects";
-import { EffectPTR2e, ItemPTR2e, MovePTR2e, PerkPTR2e, SummonPTR2e } from "@item";
+import { EffectPTR2e, ItemPTR2e, MovePTR2e, PerkPTR2e } from "@item";
 import { DataInspector } from "@module/apps/data-inspector/data-inspector.ts";
 import { CustomSkill } from "@module/data/models/skill.ts";
+import { promptSummonCreation } from "@item/summon-dialog.ts";
 import Tagify from "@yaireo/tagify";
 
 export default class TooltipsPTR2e {
@@ -363,21 +364,12 @@ export default class TooltipsPTR2e {
           event.preventDefault();
           event.stopPropagation();
 
-          if (!game.combat) return void ui.notifications.error("You must be in combat to summon a creature.");
-
           const { actionUuid } = button.dataset;
           const action = await fu.fromUuid(actionUuid) as unknown as ActionPTR2e;
           if (!action) return void ui.notifications.error("Action not found.");
           if (!(["attack", "generic"].includes(action?.type) && action.summon)) return void ui.notifications.error("Action not found on item.");
 
-          const summonItem = await fu.fromUuid<SummonPTR2e>((action as AttackPTR2e).summon);
-          if (!summonItem) return void ui.notifications.error("Summon not found on action.");
-
-          await game.ptr.sockets.system.executeAsGM(game.ptr.sockets.systemEvents.createSummonCombatant, { 
-            name: summonItem.name,
-            owner: action.actor?.uuid ?? null,
-            item: { ...summonItem.clone({ "system.owner": action.actor?.uuid ?? null }).toObject(), uuid: summonItem.uuid }
-           });
+          await promptSummonCreation(action as AttackPTR2e);
         });
       }
     }
@@ -500,21 +492,12 @@ export default class TooltipsPTR2e {
           event.preventDefault();
           event.stopPropagation();
 
-          if (!game.combat) return void ui.notifications.error("You must be in combat to summon a creature.");
-
           const { attackUuid } = button.dataset;
           const action = await fu.fromUuid(attackUuid) as unknown as ActionPTR2e;
           if (!action) return void ui.notifications.error("Action not found.");
           if (!(["attack", "generic"].includes(action?.type) && action.summon)) return void ui.notifications.error("Action not found on item.");
 
-          const summonItem = await fu.fromUuid<SummonPTR2e>((action as AttackPTR2e).summon);
-          if (!summonItem) return void ui.notifications.error("Summon not found on action.");
-          
-          await game.ptr.sockets.system.executeAsGM(game.ptr.sockets.systemEvents.createSummonCombatant, { 
-            name: summonItem.name,
-            owner: action.actor?.uuid ?? null,
-            item: { ...summonItem.clone({ "system.owner": action.actor?.uuid ?? null }).toObject(), uuid: summonItem.uuid }
-           });
+          await promptSummonCreation(action);
         });
       }
     }

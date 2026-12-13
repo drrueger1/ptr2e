@@ -10,6 +10,15 @@ Installing the system is incredibly easy, just plug the manifest URL into Foundr
 https://github.com/drrueger1/ptr2e/releases/latest/download/system.json
 ```
 
+### Testing a fork
+
+To install a fork, run the **PTR2e CD** workflow manually from its Actions tab. It builds and publishes a prerelease whose manifest and download URLs point to that fork. In Foundry, use the URL for the version shown in the release tag:
+```
+https://github.com/<your-account>/ptr2e/releases/download/<version>/system.json
+```
+
+For a fork's first Stable release, run **PTR2e CD** manually from the `Stable` branch in the GitHub Actions tab. The manifest URL works once the workflow publishes the release.
+
 Alongside this you'll likely want to install the basic sprite collection too (this is a Module not a System):
 ```
 https://github.com/pokemon-tabletop-reunited/PTR2e-Pokemon-Sprite-Collection/releases/latest/download/module.json

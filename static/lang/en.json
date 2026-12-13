@@ -111,6 +111,15 @@
     },
     "DynamicTableRefresh": "Reset Dynamic Table Cache",
     "DynamicTableCopy": "Copy Dynamic Table",
+    "Summon": {
+      "CreateDialog": {
+        "title": "Create {name}",
+        "av": "Action Value",
+        "duration": "Duration",
+        "create": "Create Summon",
+        "invalidValues": "Enter a whole number for AV (0 or higher) and duration (1 or higher)."
+      }
+    },
     "Rename": "Rename",
     "Actor": {
       "Plural": "Actors"
@@ -2321,12 +2330,12 @@
         "hint": "Prevent this species from evolving during generation regardless of their level."
       },
       "duration": {
-        "label": "Duration",
-        "hint": "The amount of activations this Summon gets before dissipating."
+        "label": "Default Duration",
+        "hint": "The default amount of activations this Summon gets before dissipating."
       },
       "baseAV": {
-        "label": "Base AV",
-        "hint": "The base AV of the Summon."
+        "label": "Default AV",
+        "hint": "The default Action Value of the Summon."
       },
       "damageType": {
         "label": "Damage Type",
