@@ -55,6 +55,7 @@ jobs:
         with:
           name: ${{ env.systemVersion }}
           allowUpdates: false
+          skipIfReleaseExists: true
           draft: false
           prerelease: false
           token: ${{ secrets.GITHUB_TOKEN }}

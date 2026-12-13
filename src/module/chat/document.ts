@@ -8,7 +8,7 @@ import AttackMessageSystem from "./models/attack.ts";
 import * as R from "remeda";
 import { AttackPTR2e, Trait } from "@data";
 import Tagify, { BaseTagData } from "@yaireo/tagify";
-import { createSummonWithValues, promptSummonCreation } from "@item/summon-dialog.ts";
+import { promptSummonCreation } from "@item/summon-dialog.ts";
 
 class ChatMessagePTR2e<TSchema extends TypeDataModel = TypeDataModel> extends ChatMessage<TSchema> {
   /** Get the actor associated with this chat message */
@@ -225,11 +225,10 @@ class ChatMessagePTR2e<TSchema extends TypeDataModel = TypeDataModel> extends Ch
       if (!action) return void ui.notifications.error("Action not found.");
       if (!(["attack", "generic"].includes(action?.type) && action.summon)) return void ui.notifications.error("Action not found on item.");
 
-      if (baseAv !== undefined && duration !== undefined) {
-        await createSummonWithValues(action, { baseAV: Number(baseAv), duration: Number(duration) });
-      } else {
-        await promptSummonCreation(action);
-      }
+      const initialValues = baseAv !== undefined && duration !== undefined
+        ? { baseAV: Number(baseAv), duration: Number(duration) }
+        : undefined;
+      await promptSummonCreation(action, initialValues);
     });
 
     html.find(".collapse-rolls").each((_i, el) => {

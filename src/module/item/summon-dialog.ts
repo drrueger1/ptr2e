@@ -36,19 +36,10 @@ async function createSummon(action: ActionPTR2e, summonItem: SummonPTR2e, values
   });
 }
 
-export async function createSummonWithValues(action: ActionPTR2e, values: SummonCreationValues): Promise<void> {
-  const { baseAV, duration } = values;
-  if (!Number.isInteger(baseAV) || baseAV < 0 || !Number.isInteger(duration) || duration < 1) {
-    ui.notifications.warn(game.i18n.localize("PTR2E.Summon.CreateDialog.invalidValues"));
-    return;
-  }
-
-  const summonItem = await getSummonItem(action);
-  if (!summonItem) return;
-  await createSummon(action, summonItem, values);
-}
-
-export async function promptSummonCreation(action: ActionPTR2e): Promise<void> {
+export async function promptSummonCreation(
+  action: ActionPTR2e,
+  initialValues?: SummonCreationValues
+): Promise<void> {
   const summonItem = await getSummonItem(action);
   if (!summonItem) return;
 
@@ -59,11 +50,11 @@ export async function promptSummonCreation(action: ActionPTR2e): Promise<void> {
     content: `
       <div class="form-group">
         <label>${game.i18n.localize("PTR2E.Summon.CreateDialog.av")}</label>
-        <input type="number" name="baseAV" min="0" step="1" value="${summonItem.system.baseAV}" required/>
+        <input type="number" name="baseAV" min="0" step="1" value="${initialValues?.baseAV ?? summonItem.system.baseAV}" required/>
       </div>
       <div class="form-group">
         <label>${game.i18n.localize("PTR2E.Summon.CreateDialog.duration")}</label>
-        <input type="number" name="duration" min="1" step="1" value="${summonItem.system.duration}" required/>
+        <input type="number" name="duration" min="1" step="1" value="${initialValues?.duration ?? summonItem.system.duration}" required/>
       </div>
     `,
     ok: {
