@@ -18,6 +18,8 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
 
       - name: Use Node.js 24.x
         uses: actions/setup-node@v4
@@ -36,7 +38,9 @@ jobs:
       - name: Update Manifest
         run: |
           SYSTEM_VERSION=$(grep -oP '(?<="version": ")[^"]+' dist/system.json | tr -d '\n')
-          perl -pi -E "s|latest/download/ptr2e\\.zip|download/$SYSTEM_VERSION/ptr2e.zip|" dist/system.json
+          export SYSTEM_VERSION
+          perl -pi -E 's|"manifest":\s*"[^"]*"|"manifest": "https://github.com/$ENV{GITHUB_REPOSITORY}/releases/latest/download/system.json"|' dist/system.json
+          perl -pi -E 's|"download":\s*"[^"]*"|"download": "https://github.com/$ENV{GITHUB_REPOSITORY}/releases/download/$ENV{SYSTEM_VERSION}/ptr2e.zip"|' dist/system.json
           echo "systemVersion=$SYSTEM_VERSION" >> $GITHUB_ENV
 
       - name: Zip Files
