@@ -369,7 +369,7 @@ export default class TooltipsPTR2e {
           if (!action) return void ui.notifications.error("Action not found.");
           if (!(["attack", "generic"].includes(action?.type) && action.summon)) return void ui.notifications.error("Action not found on item.");
 
-          await promptSummonCreation(action as AttackPTR2e);
+          await promptSummonCreation(action);
         });
       }
     }

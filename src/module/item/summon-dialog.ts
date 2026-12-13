@@ -1,7 +1,7 @@
-import { AttackPTR2e } from "@data";
+import { ActionPTR2e } from "@data";
 import { SummonPTR2e } from "@item";
 
-export async function promptSummonCreation(action: AttackPTR2e): Promise<void> {
+export async function promptSummonCreation(action: ActionPTR2e): Promise<void> {
   if (!game.combat) return void ui.notifications.error("You must be in combat to summon a creature.");
   if (!action.summon) return void ui.notifications.error("Action not found on item.");
 
